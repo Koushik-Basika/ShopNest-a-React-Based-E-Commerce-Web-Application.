@@ -1,0 +1,1 @@
+export default function Spinner({label='Loading products...'}){return <div className="loading-state"><span className="spinner"/>{label}</div>;}

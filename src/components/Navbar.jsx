@@ -1,0 +1,10 @@
+import {Link,NavLink,useNavigate} from 'react-router-dom';
+import {ShoppingBag,Heart,UserRound,Search,LogOut,Menu,X} from 'lucide-react';
+import {useShop} from '../context/ShopContext';
+import {signOut} from '../services/supabase';
+import {useState} from 'react';
+export default function Navbar(){const {cart,wishlist,user,setUser}=useShop();const [open,setOpen]=useState(false);const [query,setQuery]=useState('');const navigate=useNavigate();
+ const logout=async()=>{try{await signOut();}catch(e){console.error(e);}setUser(null);navigate('/');setOpen(false);};
+ const search=e=>{e.preventDefault();navigate(`/shop?search=${encodeURIComponent(query)}`);setOpen(false);};
+ return <header className="site-header"><div className="nav-wrap"><Link to="/" className="brand"><span className="brand-mark">S</span>shopnest<span className="brand-dot">.</span></Link><button className="mobile-menu icon-btn" onClick={()=>setOpen(!open)} aria-label="Toggle menu">{open?<X/>:<Menu/>}</button><nav className={`nav-links ${open?'nav-open':''}`}><NavLink to="/" onClick={()=>setOpen(false)}>Home</NavLink><NavLink to="/shop" onClick={()=>setOpen(false)}>Shop</NavLink><NavLink to="/shop?category=Fashion" onClick={()=>setOpen(false)}>Fashion</NavLink><NavLink to="/shop?category=Electronics" onClick={()=>setOpen(false)}>Electronics</NavLink></nav><form className="nav-search" onSubmit={search}><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products..." aria-label="Search products"/></form><div className="nav-actions"><Link className="icon-link" to="/wishlist" aria-label="Wishlist"><Heart/><span className="count">{wishlist.length}</span></Link><Link className="icon-link" to="/cart" aria-label="Shopping cart"><ShoppingBag/><span className="count">{cart.reduce((n,x)=>n+x.quantity,0)}</span></Link>{user?<><Link className="icon-link account-link" to="/account"><UserRound/><span>{user.name?.split(' ')[0]||'Account'}</span></Link><button className="icon-btn logout-btn" title="Logout" onClick={logout}><LogOut size={18}/></button></>:<Link className="login-link" to="/login">Sign in</Link>}</div></div></header>;
+}
